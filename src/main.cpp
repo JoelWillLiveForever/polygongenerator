@@ -104,7 +104,6 @@ int main( int argc, char **argv )
     po::options_description desc;
     desc.add( options );
 
-    //->value_name("convex|concave")->default_value(PolygonGenerator::PolygonType::CONVEX, "convex")
     try
     {
         po::variables_map vm;
@@ -169,7 +168,7 @@ int main( int argc, char **argv )
         // Output the face in OBJ format
         out << "f";
 
-        for ( int i = 1; i <= polygon.size(); i++ )
+        for ( size_t i = 1; i <= polygon.size(); i++ )
             out << " " << i;
 
         out << std::endl;
