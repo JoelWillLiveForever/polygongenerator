@@ -1,0 +1,3 @@
+[submodule "ext/random"]
+    path = ext/random
+    url = https://gitlab.inobitec.com/trainee/random

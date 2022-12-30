@@ -1,0 +1,75 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2022
+# This file is distributed under the same license as the PolygonGenerator package.
+# Joel <mail.jorey@gmail.com>, 2022.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PolygonGenerator 1.0.0.0\n"
+"Report-Msgid-Bugs-To: mail.jorey@gmail.com\n"
+"POT-Creation-Date: 2022-12-30 00:47+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.cpp:182
+msgid "Cannot open file: "
+msgstr ""
+
+#: src/main.cpp:82
+msgid "Get help message"
+msgstr ""
+
+#: src/main.cpp:83
+msgid "Get program version"
+msgstr ""
+
+#: src/main.cpp:96
+msgid "Lower bound for the range of generated vertex coordinates"
+msgstr ""
+
+#. Общие опции
+#: src/main.cpp:80
+msgid "Options"
+msgstr ""
+
+#: src/main.cpp:93
+msgid "Random number generator to be used"
+msgstr ""
+
+#: src/main.cpp:85
+msgid "Required number of polygon vertices"
+msgstr ""
+
+#: src/main.cpp:101
+msgid ""
+"The name of the file in Wavefront (.obj) format where the polygon will be "
+"saved"
+msgstr ""
+
+#: src/main.cpp:89
+msgid "The type of polygon to be generated"
+msgstr ""
+
+#: src/main.cpp:98
+msgid "Upper bound for the range of generated vertex coordinates"
+msgstr ""
+
+#. ss << "Value must be \"convex\" or \"concave\" you supplied " << std::quoted(arg);
+#: src/main.cpp:29
+msgid "Value must be \"convex\" you supplied "
+msgstr ""
+
+#: src/main.cpp:63
+msgid ""
+"Value must be \"mt19937\" or \"mt19937_64\" or \"xs16\" or \"xs32\" or \"xs64"
+"\" or \"xs1024\" or \"rand16\" or \"rand32\" or \"rand64\" you supplied "
+msgstr ""
+
+#: src/main.cpp:154
+msgid "You didn't specify an output file"
+msgstr ""
