@@ -29,6 +29,10 @@ msgstr "Показать вспомогательное сообщение"
 msgid "Get program version"
 msgstr "Показать версию программы"
 
+#: src/main.cpp:84
+msgid "Enable verbose program output"
+msgstr "Включить подробный вывод программы"
+
 #: src/main.cpp:96
 msgid "Lower bound for the range of generated vertex coordinates"
 msgstr "Нижняя граница диапазона для генерации координат вершин многоугольника"

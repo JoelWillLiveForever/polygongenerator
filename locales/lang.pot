@@ -28,6 +28,10 @@ msgstr ""
 msgid "Get program version"
 msgstr ""
 
+#: src/main.cpp:84
+msgid "Enable verbose program output"
+msgstr ""
+
 #: src/main.cpp:96
 msgid "Lower bound for the range of generated vertex coordinates"
 msgstr ""

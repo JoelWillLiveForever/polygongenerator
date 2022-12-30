@@ -81,6 +81,7 @@ int main( int argc, char **argv )
     options.add_options()
     ( "help,h", _( "Get help message" ) )
     ( "version,V", _( "Get program version" ) )
+    ( "verbose,v", _( "Enable verbose program output" ) )
 
     ( "number-of-vertices,n", po::value<unsigned int>()->default_value( 5 ), _( "Required number of polygon vertices" ) )
     ( "polygon-type", po::value <PolygonGenerator::PolygonType> ()
@@ -193,10 +194,10 @@ int main( int argc, char **argv )
         #endif
 
         outfile << out.str();
-        std::cout << out.str();
-
         outfile.close();
 
+        if ( vm.count( "verbose" ))
+            std::cout << out.str();
     }
     catch ( const po::error &ex )
     {
