@@ -33,6 +33,22 @@ class PolygonGenerator
             RAND64,
         } RandomGeneratorType;
 
+        class RuntimeError : public std::exception
+        {
+            private:
+                std::string _message;
+
+            public:
+                RuntimeError( const std::string &message ) :
+                    _message( message )
+                {}
+
+                const char *what() const noexcept override
+                {
+                    return _message.c_str();
+                }
+        };
+
     private:
         unsigned int _number_of_vertices;
         PolygonType _polygon_type;

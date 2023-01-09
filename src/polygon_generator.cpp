@@ -28,8 +28,9 @@ void PolygonGenerator::fill_vector_with_random_values( std::vector<double> &v )
     // работа с указателем, реализация скрыта от пользователя
     double *random_buffer = new double[size];
 
-    if ( random_buffer == nullptr )
-        throw std::runtime_error( _( "Cannot create *random_buffer dynamic array" ) );
+    if (random_buffer == nullptr)
+        throw RuntimeError( _( "Cannot create *random_buffer dynamic array" ) );
+        //throw std::runtime_error( _("Cannot create *random_buffer dynamic array") );
 
     int ret = 0;
 
@@ -65,7 +66,8 @@ void PolygonGenerator::fill_vector_with_random_values( std::vector<double> &v )
     }
 
     if ( ret != 0 )
-        throw std::runtime_error( _( "Something error in fill_buffer function" ) );
+        throw RuntimeError( _( "Something error in fill_buffer function" ) );
+        //throw std::runtime_error(_("Something error in fill_buffer function"));
 
     // сместить в заданный диапазон
     for ( double *ptr = random_buffer, *end = random_buffer + size; ptr != end; ptr++ )

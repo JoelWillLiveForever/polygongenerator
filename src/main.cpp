@@ -196,7 +196,7 @@ int main( int argc, char **argv )
         outfile << out.str();
         outfile.close();
 
-        if ( vm.count( "verbose" ))
+        if ( vm.count( "verbose" ) )
             std::cout << out.str();
     }
     catch ( const po::error &ex )
@@ -205,6 +205,11 @@ int main( int argc, char **argv )
         exit_code = FAILURE;
     }
     catch ( const std::invalid_argument &ex )
+    {
+        std::cerr << ex.what() << std::endl;
+        exit_code = FAILURE;
+    }
+    catch ( const PolygonGenerator::RuntimeError &ex )
     {
         std::cerr << ex.what() << std::endl;
         exit_code = FAILURE;
