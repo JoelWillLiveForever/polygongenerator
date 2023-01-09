@@ -169,10 +169,12 @@ int main( int argc, char **argv )
             out << "v " << p.x << " " << p.y << " 0" << std::endl;
 
         // Output the face in OBJ format
-        out << "f";
+        out << "l";
 
         for ( size_t i = 1; i <= polygon.size(); i++ )
             out << " " << i;
+
+        out << " 1";
 
         out << std::endl;
 
