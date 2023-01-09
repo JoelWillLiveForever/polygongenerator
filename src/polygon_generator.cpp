@@ -1,5 +1,7 @@
 #include "polygon_generator.hpp"
 #include "polygon_generator.hpp"
+#include "polygon_generator.hpp"
+#include "polygon_generator.hpp"
 // precompiled
 #include "stable.hpp"
 
@@ -107,6 +109,14 @@ PolygonGenerator::Polygon &PolygonGenerator::generate_polygon()
 
         case CONVEX_CIRCLE_SAMPLING:
             convex_circle_sampling( result );
+            break;
+
+        case CONCAVE_CIRCLE_SAMPLING_ONE_POINT:
+            concave_circle_sampling_one_point( result );
+            break;
+
+        case CONCAVE_CIRCLE_SAMPLING_MORE_THAN_ONE_POINT:
+            concave_circle_sampling_more_than_one_point( result );
             break;
     }
 
@@ -249,6 +259,121 @@ void PolygonGenerator::convex_circle_sampling( PolygonGenerator::Polygon &polygo
         x = ::cos( *it * M_PI / 180.0 ) * radius;
         y = ::sin( *it * M_PI / 180.0 ) * radius;
 
-        polygon.push_back( {x, y} );
+        polygon.push_back( { x, y } );
+    }
+}
+
+// TODO: Нет гарантии, что всегда выпадет вогнутый многоугольник
+void PolygonGenerator::concave_circle_sampling_one_point( Polygon &polygon )
+{
+    // Generate list of angles
+    std::vector<double> angles;
+
+    fill_vector_with_random_values( angles, true );
+
+    // sort angles
+    std::sort( angles.begin(), angles.end() );
+
+    // cos and sin of angle is x and y of point
+    std::vector<double> xPool;
+    std::vector<double> yPool;
+
+    double x = 0.0, y = 0.0;
+
+    double radius_outer = ( _coordinate_generation_range_max - _coordinate_generation_range_min ) / 2.0;
+
+    // создадим выпуклый многоугольник
+    for ( std::vector<double>::iterator it = angles.begin(), end = angles.end(); it != end; it++ )
+    {
+        // внешний круг
+        x = ::cos( *it * M_PI / 180.0 ) * radius_outer;
+        y = ::sin( *it * M_PI / 180.0 ) * radius_outer;
+
+        polygon.push_back( { x, y } );
+    }
+
+    Point2D first = polygon[0];                     // первая точка
+    Point2D preLast = polygon[polygon.size() - 2];  // предпоследняя точка
+
+    // будем двигать последнюю точку
+    double X = ::sqrt( ::pow( preLast.x - first.x, 2 ) + ::pow( preLast.y - first.y, 2 ) ); // длина хорды
+    double D = 2 * radius_outer;    // диаметр внешнего круга
+
+    double alpha_angle = ::asin( X / D );
+    double H = D * ( 1 - ::cos( alpha_angle ) ) /
+               2.0; // расстояние от хорды до дуги внешнего круга
+
+    double min_radius_inner = 0.5;
+    double max_radius_inner = radius_outer - H - 0.5;
+
+    std::uniform_real_distribution<double> radius_inner_generation_range( min_radius_inner, max_radius_inner );
+    double radius_inner = radius_inner_generation_range( _mt );
+
+    // двигаем последнюю точку
+    x = ::cos( angles[angles.size() - 1] * M_PI / 180.0 ) * radius_inner;
+    y = ::sin( angles[angles.size() - 1] * M_PI / 180.0 ) * radius_inner;
+
+    polygon[polygon.size() - 1] = {x, y};
+}
+
+// TODO: Нет гарантии, что всегда выпадет вогнутый многоугольник
+void PolygonGenerator::concave_circle_sampling_more_than_one_point( Polygon &polygon )
+{
+    // Generate list of angles
+    std::vector<double> angles;
+
+    fill_vector_with_random_values( angles, true );
+
+    // sort angles
+    std::sort( angles.begin(), angles.end() );
+
+    // cos and sin of angle is x and y of point
+    std::vector<double> xPool;
+    std::vector<double> yPool;
+
+    double x = 0.0, y = 0.0;
+
+    double radius_outer = ( _coordinate_generation_range_max - _coordinate_generation_range_min ) / 2.0;
+    double radius_inner = radius_outer / 1.5;
+
+    bool is_inner = true, is_outer =
+                        true; // должна быть хотя бы одна внешняя и внутренняя точка
+    bool isTrue = false;
+
+    for ( std::vector<double>::iterator it = angles.begin(), end = angles.end(); it != end; it++ )
+    {
+        isTrue = _boolean( _mt );
+
+        if ( is_outer )
+        {
+            // внешний круг, хотя бы 1 раз
+            x = ::cos( *it * M_PI / 180.0 ) * radius_outer;
+            y = ::sin( *it * M_PI / 180.0 ) * radius_outer;
+
+            is_outer = false;
+        }
+        else if ( is_inner )
+        {
+            // внутренний круг, хотя бы 1 раз
+            x = ::cos( *it * M_PI / 180.0 ) * radius_inner;
+            y = ::sin( *it * M_PI / 180.0 ) * radius_inner;
+
+            is_inner = false;
+            is_outer = true;
+        }
+        else if ( isTrue )
+        {
+            // внешний круг
+            x = ::cos( *it * M_PI / 180.0 ) * radius_outer;
+            y = ::sin( *it * M_PI / 180.0 ) * radius_outer;
+        }
+        else
+        {
+            // внутренний круг
+            x = ::cos( *it * M_PI / 180.0 ) * radius_inner;
+            y = ::sin( *it * M_PI / 180.0 ) * radius_inner;
+        }
+
+        polygon.push_back( { x, y } );
     }
 }

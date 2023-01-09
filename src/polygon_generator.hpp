@@ -18,7 +18,8 @@ class PolygonGenerator
         {
             CONVEX_REJECTION_SAMPLING,
             CONVEX_CIRCLE_SAMPLING,
-            CONCAVE
+            CONCAVE_CIRCLE_SAMPLING_ONE_POINT,
+            CONCAVE_CIRCLE_SAMPLING_MORE_THAN_ONE_POINT
         } PolygonType;
 
         typedef enum
@@ -125,4 +126,7 @@ class PolygonGenerator
     private:
         void convex_rejection_sampling( Polygon &polygon );
         void convex_circle_sampling( Polygon &polygon );
+
+        void concave_circle_sampling_one_point( Polygon &polygon );
+        void concave_circle_sampling_more_than_one_point( Polygon &polygon );
 };

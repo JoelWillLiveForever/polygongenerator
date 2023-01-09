@@ -21,13 +21,16 @@ inline std::istream &operator >> ( std::istream &in, PolygonGenerator::PolygonTy
         type = PolygonGenerator::PolygonType::CONVEX_REJECTION_SAMPLING;
     else if ( arg == "convex-circle-sampling" )
         type = PolygonGenerator::PolygonType::CONVEX_CIRCLE_SAMPLING;
-    //else if (arg == "concave")
-    //    type = PolygonGenerator::PolygonType::CONCAVE;
+    else if ( arg == "concave-circle-sampling-one-point" )
+        type = PolygonGenerator::PolygonType::CONCAVE_CIRCLE_SAMPLING_ONE_POINT;
+    else if ( arg == "concave-circle-sampling-more-than-one-point" )
+        type = PolygonGenerator::PolygonType::CONCAVE_CIRCLE_SAMPLING_MORE_THAN_ONE_POINT;
     else
     {
         //throw po::validation_error(po::validation_error::invalid_option_value);
         std::ostringstream ss;
-        ss << _( "Value must be \"convex-rejection-sampling\" or \"convex-circle-sampling\" you supplied " ) << std::quoted(
+        ss << _( "Value must be \"convex-rejection-sampling\" or \"convex-circle-sampling\" or \"concave-circle-sampling-one-point\" or \"concave-circle-sampling-more-than-one-point\" you supplied " )
+           << std::quoted(
                arg );
         throw std::invalid_argument( ss.str() );
     }
@@ -87,7 +90,7 @@ int main( int argc, char **argv )
 
     ( "number-of-vertices,n", po::value<unsigned int>()->default_value( 5 ), _( "Required number of polygon vertices" ) )
     ( "polygon-type", po::value <PolygonGenerator::PolygonType> ()
-      ->value_name( "convex-rejection-sampling|convex-circle-sampling" )
+      ->value_name( "convex-rejection-sampling|convex-circle-sampling|concave-circle-sampling-one-point|concave-circle-sampling-more-than-one-point" )
       ->default_value( PolygonGenerator::PolygonType::CONVEX_REJECTION_SAMPLING, "convex-rejection-sampling" ),
       _( "The type of polygon to be generated" ) )
     ( "random-generator-type", po::value<PolygonGenerator::RandomGeneratorType>()
