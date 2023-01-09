@@ -17,16 +17,18 @@ inline std::istream &operator >> ( std::istream &in, PolygonGenerator::PolygonTy
     std::string arg;
     in >> arg;
 
-    if ( arg == "convex" )
-        type = PolygonGenerator::PolygonType::CONVEX;
+    if ( arg == "convex-rejection-sampling" )
+        type = PolygonGenerator::PolygonType::CONVEX_REJECTION_SAMPLING;
+    else if ( arg == "convex-circle-sampling" )
+        type = PolygonGenerator::PolygonType::CONVEX_CIRCLE_SAMPLING;
     //else if (arg == "concave")
     //    type = PolygonGenerator::PolygonType::CONCAVE;
     else
     {
         //throw po::validation_error(po::validation_error::invalid_option_value);
         std::ostringstream ss;
-        //ss << "Value must be \"convex\" or \"concave\" you supplied " << std::quoted(arg);
-        ss << _( "Value must be \"convex\" you supplied " ) << std::quoted( arg );
+        ss << _( "Value must be \"convex-rejection-sampling\" or \"convex-circle-sampling\" you supplied " ) << std::quoted(
+               arg );
         throw std::invalid_argument( ss.str() );
     }
 
@@ -85,9 +87,9 @@ int main( int argc, char **argv )
 
     ( "number-of-vertices,n", po::value<unsigned int>()->default_value( 5 ), _( "Required number of polygon vertices" ) )
     ( "polygon-type", po::value <PolygonGenerator::PolygonType> ()
-      //->value_name("convex|concave")
-      ->value_name( "convex" )
-      ->default_value( PolygonGenerator::PolygonType::CONVEX, "convex" ), _( "The type of polygon to be generated" ) )
+      ->value_name( "convex-rejection-sampling|convex-circle-sampling" )
+      ->default_value( PolygonGenerator::PolygonType::CONVEX_REJECTION_SAMPLING, "convex-rejection-sampling" ),
+      _( "The type of polygon to be generated" ) )
     ( "random-generator-type", po::value<PolygonGenerator::RandomGeneratorType>()
       ->value_name( "mt19937|mt19937_64|xs16|xs32|xs64|xs1024|rand16|rand32|rand64" )
       ->default_value( PolygonGenerator::RandomGeneratorType::MT19937, "mt19937" ),

@@ -1,3 +1,5 @@
+#include "polygon_generator.hpp"
+#include "polygon_generator.hpp"
 // precompiled
 #include "stable.hpp"
 
@@ -6,21 +8,29 @@
 
 #define _(STRING) gettext(STRING)
 
-void PolygonGenerator::fill_vector_with_random_values( std::vector<double> &v )
+void PolygonGenerator::fill_vector_with_random_values( std::vector<double> &v, bool is_angles )
 {
     size_t size = _number_of_vertices;
 
     switch ( _random_generator_type )
     {
         case MT19937:
-            while ( size-- )
-                v.push_back( _coordinate_generation_range( _mt ) );
+            if ( is_angles )
+                while ( size-- )
+                    v.push_back( _angle_generation_range( _mt ) );
+            else
+                while ( size-- )
+                    v.push_back( _coordinate_generation_range( _mt ) );
 
             return;
 
         case MT19937_64:
-            while ( size-- )
-                v.push_back( _coordinate_generation_range( _mt64 ) );
+            if ( is_angles )
+                while ( size-- )
+                    v.push_back( _angle_generation_range( _mt ) );
+            else
+                while ( size-- )
+                    v.push_back( _coordinate_generation_range( _mt64 ) );
 
             return;
     }
@@ -28,9 +38,10 @@ void PolygonGenerator::fill_vector_with_random_values( std::vector<double> &v )
     // работа с указателем, реализация скрыта от пользователя
     double *random_buffer = new double[size];
 
-    if (random_buffer == nullptr)
+    if ( random_buffer == nullptr )
         throw RuntimeError( _( "Cannot create *random_buffer dynamic array" ) );
-        //throw std::runtime_error( _("Cannot create *random_buffer dynamic array") );
+
+    //throw std::runtime_error( _("Cannot create *random_buffer dynamic array") );
 
     int ret = 0;
 
@@ -67,12 +78,17 @@ void PolygonGenerator::fill_vector_with_random_values( std::vector<double> &v )
 
     if ( ret != 0 )
         throw RuntimeError( _( "Something error in fill_buffer function" ) );
-        //throw std::runtime_error(_("Something error in fill_buffer function"));
+
+    //throw std::runtime_error(_("Something error in fill_buffer function"));
 
     // сместить в заданный диапазон
-    for ( double *ptr = random_buffer, *end = random_buffer + size; ptr != end; ptr++ )
-        *ptr = _coordinate_generation_range_min + *ptr * ( _coordinate_generation_range_max -
-                                                           _coordinate_generation_range_min );
+    if ( is_angles )
+        for ( double *ptr = random_buffer, *end = random_buffer + size; ptr != end; ptr++ )
+            *ptr = *ptr * 360.0;
+    else
+        for ( double *ptr = random_buffer, *end = random_buffer + size; ptr != end; ptr++ )
+            *ptr = _coordinate_generation_range_min + *ptr * ( _coordinate_generation_range_max -
+                                                               _coordinate_generation_range_min );
 
     v = { random_buffer, random_buffer + size };
 
@@ -81,12 +97,30 @@ void PolygonGenerator::fill_vector_with_random_values( std::vector<double> &v )
 
 PolygonGenerator::Polygon &PolygonGenerator::generate_polygon()
 {
+    static std::vector<Point2D> result;
+
+    switch ( _polygon_type )
+    {
+        case CONVEX_REJECTION_SAMPLING:
+            convex_rejection_sampling( result );
+            break;
+
+        case CONVEX_CIRCLE_SAMPLING:
+            convex_circle_sampling( result );
+            break;
+    }
+
+    return result;
+}
+
+void PolygonGenerator::convex_rejection_sampling( PolygonGenerator::Polygon &polygon )
+{
     // Generate two lists of random X and Y coordinates
     std::vector<double> xPool;
     std::vector<double> yPool;
 
-    fill_vector_with_random_values( xPool );
-    fill_vector_with_random_values( yPool );
+    fill_vector_with_random_values( xPool, false );
+    fill_vector_with_random_values( yPool, false );
 
     // Sort them
     std::sort( xPool.begin(), xPool.end() );
@@ -167,12 +201,10 @@ PolygonGenerator::Polygon &PolygonGenerator::generate_polygon()
     double minPolygonX = 0;
     double minPolygonY = 0;
 
-    static std::vector<Point2D> result;
-
     for ( unsigned int i = 0; i < _number_of_vertices; i++ )
     {
         Point2D p = { x, y };
-        result.push_back( p );
+        polygon.push_back( p );
 
         x += vec[i].x;
         y += vec[i].y;
@@ -187,12 +219,36 @@ PolygonGenerator::Polygon &PolygonGenerator::generate_polygon()
 
     for ( unsigned int i = 0; i < _number_of_vertices; i++ )
     {
-        Point2D p = result[i];
+        Point2D p = polygon[i];
         p.x += xShift;
         p.y += yShift;
 
-        result[i] = p;
+        polygon[i] = p;
     }
+}
 
-    return result;
+void PolygonGenerator::convex_circle_sampling( PolygonGenerator::Polygon &polygon )
+{
+    // Generate list of angles
+    std::vector<double> angles;
+
+    fill_vector_with_random_values( angles, true );
+
+    // sort angles
+    std::sort( angles.begin(), angles.end() );
+
+    // cos and sin of angle is x and y of point
+    std::vector<double> xPool;
+    std::vector<double> yPool;
+
+    double x = 0.0, y = 0.0;
+    double radius = ( _coordinate_generation_range_max - _coordinate_generation_range_min ) / 2.0;
+
+    for ( std::vector<double>::iterator it = angles.begin(), end = angles.end(); it != end; it++ )
+    {
+        x = ::cos( *it * M_PI / 180.0 ) * radius;
+        y = ::sin( *it * M_PI / 180.0 ) * radius;
+
+        polygon.push_back( {x, y} );
+    }
 }

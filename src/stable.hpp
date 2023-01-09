@@ -1,5 +1,8 @@
 #pragma once
 
+#define _USE_MATH_DEFINES
+
+#include <cmath>
 #include <iostream>
 #include <fstream>
 #include <codecvt>
@@ -26,9 +29,9 @@
 // submodules
 extern "C"
 {
-    #include <random/context.h>
-    #include <random/rand.h>
-    #include <random/xor_shift.h>
-    #include <random/converter.h>
-    #include <random/buffer_placeholder.h>
+#include <random/context.h>
+#include <random/rand.h>
+#include <random/xor_shift.h>
+#include <random/converter.h>
+#include <random/buffer_placeholder.h>
 }

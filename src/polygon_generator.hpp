@@ -16,7 +16,8 @@ class PolygonGenerator
         // Тип данных для выбора типа многоугольника: выпуклый или вогнутый
         typedef enum
         {
-            CONVEX,
+            CONVEX_REJECTION_SAMPLING,
+            CONVEX_CIRCLE_SAMPLING,
             CONCAVE
         } PolygonType;
 
@@ -59,6 +60,7 @@ class PolygonGenerator
         double _coordinate_generation_range_max;
 
         std::uniform_real_distribution<double> _coordinate_generation_range;
+        std::uniform_real_distribution<double> _angle_generation_range;
         std::uniform_int_distribution<int> _boolean;
 
         std::random_device _rd;
@@ -72,14 +74,15 @@ class PolygonGenerator
         RandomContext1024 _rctx1024;
 
         //void init_random_generators();
-        void fill_vector_with_random_values( std::vector<double> &v );
+        void fill_vector_with_random_values( std::vector<double> &v, bool is_angles );
 
     public:
         PolygonGenerator( unsigned int number_of_vertices, PolygonType polygon_type, RandomGeneratorType random_generator_type,
                           double coordinate_generation_range_min, double coordinate_generation_range_max ) :
             _coordinate_generation_range_min( coordinate_generation_range_min ),
             _coordinate_generation_range_max( coordinate_generation_range_max ),
-            _coordinate_generation_range( coordinate_generation_range_min, coordinate_generation_range_max ), _boolean( 0, 1 ),
+            _coordinate_generation_range( coordinate_generation_range_min, coordinate_generation_range_max ),
+            _angle_generation_range( 0.0, 360.0 ), _boolean( 0, 1 ),
             _mt( _rd() ), _mt64( _rd() ),
             _number_of_vertices( number_of_vertices ), _polygon_type( polygon_type ),
             _random_generator_type( random_generator_type )
@@ -118,4 +121,8 @@ class PolygonGenerator
         }
 
         Polygon &generate_polygon();
+
+    private:
+        void convex_rejection_sampling( Polygon &polygon );
+        void convex_circle_sampling( Polygon &polygon );
 };
